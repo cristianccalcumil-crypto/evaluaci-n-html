@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automotora VIP | Cristian Muñoz</title>
+    <style>
+        :root {
+            --azul-oscuro: #0a192f;
+            --azul-brillante: #007bff;
+            --celeste-neon: #00d4ff;
+            --rojo: #ff4d4d;
+            --verde-exito: #2ed573;
+            --blanco: #f8f9fa;
+        }
+
+        body {
+            margin: 0; font-family: 'Segoe UI', sans-serif; color: var(--blanco);
+            background: var(--azul-oscuro) url("https://images.unsplash.com/photo-1492144534655-ae79c964c9d7") no-repeat center fixed;
+            background-size: cover;
+        }
+
+        body::before {
+            content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(10, 25, 47, 0.92), rgba(0, 40, 85, 0.88));
+            z-index: 0;
+        }
+
+        body * { position: relative; z-index: 1; }
+
+        header { text-align: center; padding: 40px 20px; }
+        header h1 { font-size: 38px; color: white; text-transform: uppercase; margin: 0; letter-spacing: 3px; }
+
+        .nav-compras { display: flex; justify-content: center; gap: 20px; padding: 20px; }
+        .btn-nav {
+            background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(5px);
+            padding: 15px 25px; border-radius: 8px; cursor: pointer;
+            border: 1px solid var(--celeste-neon); transition: 0.3s; font-weight: bold;
+        }
+        .btn-nav:hover { background: var(--azul-brillante); transform: translateY(-3px); }
+
+        .seccion { display: none; max-width: 1100px; margin: 20px auto; padding: 20px; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
+        .card-auto {
+            background: rgba(0, 0, 0, 0.8); border-radius: 15px; overflow: hidden;
+            border: 1px solid #333; text-align: center; padding-bottom: 20px;
+        }
+        .card-auto img { width: 100%; height: 180px; object-fit: cover; }
+        .precio-tag { color: var(--celeste-neon); font-size: 22px; font-weight: bold; margin: 10px 0; }
+
+        .panel-gestion { background: rgba(0,0,0,0.8); padding: 30px; border-radius: 15px; border: 1px solid var(--celeste-neon); }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #222; }
+        th { color: var(--celeste-neon); }
+
+        .total-box {
+            margin-top: 20px; padding: 20px; background: rgba(0, 212, 255, 0.1);
+            border-radius: 10px; border-left: 5px solid var(--celeste-neon);
+        }
+
+        .btn-comprar { background: var(--azul-brillante); color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-cancelar { background: var(--rojo); color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer; }
+        
+        /* BOTÓN CONFIRMAR FINAL */
+        .btn-confirmar-final {
+            background: var(--verde-exito); color: black; border: none; padding: 15px 30px; 
+            border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 20px; font-size: 18px;
+        }
+        .btn-confirmar-final:hover { background: #fff; transform: scale(1.02); }
+
+        /* MODAL / AVISO DE ÉXITO */
+        #aviso-exito {
+            display: none; text-align: center; padding: 50px; background: rgba(0,0,0,0.9);
+            border: 2px solid var(--verde-exito); border-radius: 20px; margin-top: 20px;
+        }
+
+        .btn-volver { color: var(--celeste-neon); cursor: pointer; font-weight: bold; display: block; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+    <header><h1>🚗 AUTOMOTORA PREMIUM</h1></header>
+
+    <div class="nav-compras" id="menu">
+        <div class="btn-nav" onclick="irA('catalogo')">🛒 Catálogo</div>
+        <div class="btn-nav" onclick="irA('gestion')">📋 Mis Compras (<span id="count">0</span>)</div>
+    </div>
+
+    <main>
+        <section id="catalogo" class="seccion">
+            <span class="btn-volver" onclick="home()">⬅ Menú</span>
+            <div class="grid" id="lista-autos"></div>
+        </section>
+
+        <section id="gestion" class="seccion">
+            <span class="btn-volver" onclick="home()">⬅ Menú</span>
+            <div class="panel-gestion" id="panel-principal">
+                <h2>Resumen de Compra</h2>
+                <table>
+                    <thead><tr><th>Vehículo</th><th>Precio</th><th>Acción</th></tr></thead>
+                    <tbody id="tabla-body"></tbody>
+                </table>
+
+                <div id="resumen-financiero" style="display: none;">
+                    <div class="total-box">
+                        <h3 id="monto-total"></h3>
+                        <label>Plazos de Pago: </label>
+                        <select id="cuotas" onchange="calcularCuotas()">
+                            <option value="1">Contado</option>
+                            <option value="12">12 Meses</option>
+                            <option value="24">24 Meses</option>
+                            <option value="48">48 Meses (3% int.)</option>
+                        </select>
+                        <p id="detalle-cuota" style="color: var(--celeste-neon); margin: 10px 0;"></p>
+                        <button class="btn-confirmar-final" onclick="finalizarCompra()">✅ Confirmar y Reservar Vehículos</button>
+                    </div>
+                </div>
+                <p id="msg-vacio" style="text-align: center; color: #555;">No hay vehículos en la lista.</p>
+            </div>
+
+            <div id="aviso-exito">
+                <h2 style="color: var(--verde-exito);">¡COMPRA PROCESADA CON ÉXITO!</h2>
+                <p style="font-size: 20px;">Gracias por confiar en <strong>Automotora Premium</strong>.</p>
+                <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <p>📍 Su vehículo estará listo en <strong>una semana</strong> para que lo venga a retirar a nuestra sucursal central.</p>
+                </div>
+                <button class="btn-nav" onclick="reinicioTotal()">Volver al Inicio</button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const autos = [
+            { id: 1, nombre: "Ford Explorer", precio: 35990000, img: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf" },
+            { id: 2, nombre: "Jeep Wrangler", precio: 42500000, img: "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d" },
+            { id: 3, nombre: "Ferrari 488 Italia", precio: 210000000, img: "https://images.unsplash.com/photo-1583121274602-3e2820c69888" },
+            { id: 4, nombre: "Porsche 911 Turbo", precio: 125000000, img: "https://images.unsplash.com/photo-1503376780353-7e6692767b70" }
+        ];
+
+        let carrito = [];
+
+        function renderAutos() {
+            const div = document.getElementById('lista-autos');
+            div.innerHTML = autos.map(a => `
+                <div class="card-auto">
+                    <img src="${a.img}">
+                    <h3>${a.nombre}</h3>
+                    <p class="precio-tag">$${a.precio.toLocaleString('es-CL')}</p>
+                    <button class="btn-comprar" onclick="comprar(${a.id})">Añadir al pedido</button>
+                </div>
+            `).join('');
+        }
+
+        function comprar(id) {
+            carrito.push(autos.find(x => x.id === id));
+            actualizar();
+        }
+
+        function cancelar(index) {
+            carrito.splice(index, 1);
+            actualizar();
+        }
+
+        function actualizar() {
+            document.getElementById('count').textContent = carrito.length;
+            const tabla = document.getElementById('tabla-body');
+            const resumen = document.getElementById('resumen-financiero');
+            const msgVacio = document.getElementById('msg-vacio');
+            
+            tabla.innerHTML = "";
+            let suma = 0;
+
+            carrito.forEach((a, i) => {
+                suma += a.precio;
+                tabla.innerHTML += `<tr><td>${a.nombre}</td><td>$${a.precio.toLocaleString('es-CL')}</td><td><button class="btn-cancelar" onclick="cancelar(${i})">X</button></td></tr>`;
+            });
+
+            if(carrito.length > 0) {
+                resumen.style.display = "block";
+                msgVacio.style.display = "none";
+                document.getElementById('monto-total').textContent = `Total Compra: $${suma.toLocaleString('es-CL')}`;
+                calcularCuotas();
+            } else {
+                resumen.style.display = "none";
+                msgVacio.style.display = "block";
+            }
+        }
+
+        function calcularCuotas() {
+            let suma = carrito.reduce((t, a) => t + a.precio, 0);
+            const n = parseInt(document.getElementById('cuotas').value);
+            let total = n === 48 ? suma * 1.03 : suma;
+            const cuota = Math.round(total / n);
+            document.getElementById('detalle-cuota').textContent = n === 1 ? "Pago al contado." : `${n} meses de $${cuota.toLocaleString('es-CL')}`;
+        }
+
+        function finalizarCompra() {
+            document.getElementById('panel-principal').style.display = 'none';
+            document.getElementById('aviso-exito').style.display = 'block';
+        }
+
+        function reinicioTotal() {
+            carrito = [];
+            actualizar();
+            document.getElementById('panel-principal').style.display = 'block';
+            document.getElementById('aviso-exito').style.display = 'none';
+            home();
+        }
+
+        function irA(id) {
+            document.getElementById('menu').style.display = 'none';
+            document.querySelectorAll('.seccion').forEach(s => s.style.display = 'none');
+            document.getElementById(id).style.display = 'block';
+        }
+
+        function home() {
+            document.getElementById('menu').style.display = 'flex';
+            document.querySelectorAll('.seccion').forEach(s => s.style.display = 'none');
+        }
+
+        renderAutos();
+    </script>
+</body>
+</html>
